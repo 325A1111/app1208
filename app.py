@@ -3,7 +3,7 @@ import streamlit as st
 from pose import run_pose_game
 from huggingface_hub import hf_hub_download,login
 
-hf_token = st.secrets["HUGGINGFACE_TOKEN]
+hf_token = st.secrets["HUGGINGFACE_TOKEN"]
 login(token=hf_token)
 @st. cache_resource
 def load_yolo_model(repo_id: str, filename: str) -> YOLO:
