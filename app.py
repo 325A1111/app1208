@@ -8,16 +8,11 @@ login(token=hf_token)
 @st. cache_resource
 def load_yolo_model(repo_id: str, filename: str) -> YOLO:
 
-YOLO モデルを Hugging Face からダウンロードして読み込む関数。
-@st.cache_resource を付けることで、
-「一度ダウンロード·初期化したモデル」をキャッシュし、以降は再利用します。
-
 Args:
 repo_id (str):"325A1111/pose-model"
 filename(str):"pose_landmarker.task"
 
 Returns:
-YOLO:初期化済みの YOLO モデルオブジェクト
 
 # モデルファイルを認証付きでダウンロード
 model_path = hf_hub_download(
