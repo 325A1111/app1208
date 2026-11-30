@@ -7,13 +7,14 @@ hf_token = st.secrets["HUGGINGFACE_TOKEN"]
 login(token=hf_token)
 @st. cache_resource
 def load_yolo_model(repo_id: str, filename: str) -> YOLO:
-
+    """
     Args:
         repo_id (str):"325A1111/pose-model"
         filename(str):"pose_landmarker.task"
     
     Returns:
-    
+        YOLO: 初期化済みの YOLO モデルオブジェクト
+    """
     # モデルファイルを認証付きでダウンロード
     model_path = hf_hub_download(
         repo_id=repo_id,
