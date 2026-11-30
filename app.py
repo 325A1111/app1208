@@ -8,31 +8,31 @@ login(token=hf_token)
 @st. cache_resource
 def load_yolo_model(repo_id: str, filename: str) -> YOLO:
 
-Args:
-repo_id (str):"325A1111/pose-model"
-filename(str):"pose_landmarker.task"
+    Args:
+        repo_id (str):"325A1111/pose-model"
+        filename(str):"pose_landmarker.task"
+    
+    Returns:
+    
+    # モデルファイルを認証付きでダウンロード
+    model_path = hf_hub_download(
+        repo_id=repo_id,
+        filename=filename,
+        token=hf_token
+    )
 
-Returns:
+    # YOLO モデルを初期化
+    model = YOLO(model_path)
+    return model
 
-# モデルファイルを認証付きでダウンロード
-model_path = hf_hub_download(
-    repo_id=repo_id,
-    filename=filename,
-    token=hf_token
-)
-
-# YOLO モデルを初期化
-model = YOLO(model_path)
-return model
-
-# 3.実際にモデルをロード(初回だけダウンロード/初期化される)
-
+    # 3.実際にモデルをロード(初回だけダウンロード/初期化される)
+    
 MODEL_REPO = "325A1111/pose-model"
 MODEL_FILE = "pose_landmarker.task"
-
+    
 model = load_yolo_model(repo_id=MODEL_REPO, filename=MODEL_FILE)
-
-# 4. streamlitアプリの中身
+    
+    # 4. streamlitアプリの中身
 
 #~自分のリポジトリに書き換えてください
     
