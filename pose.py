@@ -148,7 +148,7 @@ def run_pose_game(landmarker):
                 img = Image.open(image_path)
                 st.write("画像の読み込み成功")
                 st.write("画像サイズ:", img.size)
-                st.image(img, caption="お題の骨格", use_container_width=True)
+                st.image(img, caption="お題の骨格", width=400)
             except Exception as e:
                 st.error(f"画像の読み込みに失敗: {e}")
         else:
