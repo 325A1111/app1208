@@ -218,19 +218,20 @@ def run_pose_game(landmarker):
         st.subheader("お題の骨格")
     
         image_name = os.path.splitext(selected_pose)[0] + ".png"
-        image_path = os.path.join("pose_images", image_name)
+    
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        image_path = os.path.join(base_dir, "pose_images", image_name)
     
         if os.path.exists(image_path):
-            st.image(
-                image_path,
-                caption="お題の骨格",
-                use_container_width=True
-            )
+            try:
+                img = Image.open(image_path)
+                st.write("画像の読み込み成功")
+                st.write("画像サイズ:", img.size)
+                st.image(img, caption="お題の骨格", use_container_width=True)
+            except Exception as e:
+                st.error(f"画像の読み込みに失敗: {e}")
         else:
             st.error(f"画像が見つかりません: {image_path}")
-    
-        visible_names = [joint_labels.get(k, k) for k in target_angles.keys()]
-        st.caption(f"採点対象（写っている部位）: {', '.join(visible_names)}")
     with col2:
         st.subheader("あなたのポーズを撮影")
         render_timer_shutter_button(5)
