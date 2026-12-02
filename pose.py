@@ -145,7 +145,7 @@ def run_pose_game(landmarker):
     
             image_url = github_url + image_name
     
-                st.image(image_url, caption="お題の骨格", width=400)
+            st.image(image_url, caption="お題の骨格", width=400)
     
     with col2:
         with st.container(border=True):
