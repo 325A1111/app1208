@@ -136,20 +136,26 @@ def run_pose_game(landmarker):
     col1, col2 = st.columns(2, gap="large")
 
     with col1:
-        st.subheader("お題の骨格")
-
-        image_name = os.path.splitext(selected_pose)[0] + ".png"
-
-        github_url = "https://raw.githubusercontent.com/325A1111/app1208/main/pose_images/"
-        
-        image_url = github_url + image_name
-        
-        st.image(image_url, caption="お題の骨格", width=400)
+        with st.container(border=True):
+            st.subheader("お題の骨格")
+    
+            image_name = os.path.splitext(selected_pose)[0] + ".png"
+    
+            github_url = "https://raw.githubusercontent.com/325A1111/app1208/main/pose_images/"
+    
+            image_url = github_url + image_name
+    
+                st.image(image_url, caption="お題の骨格", width=400)
+    
     with col2:
-        st.subheader("あなたのポーズを撮影")
-        render_timer_shutter_button(5)
-        camera_photo = st.camera_input("お題と同じポーズをとってシャッターを押してください")
-
+        with st.container(border=True):
+            st.subheader("あなたのポーズを撮影")
+    
+            render_timer_shutter_button(5)
+    
+            camera_photo = st.camera_input(
+                "お題と同じポーズをとってシャッターを押してください"
+            )
     if camera_photo is not None:
         pil_img = Image.open(camera_photo).convert("RGB")
         img_np = np.array(pil_img)
