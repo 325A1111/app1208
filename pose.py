@@ -53,6 +53,12 @@ POSE_CONNECTIONS = [
 ]
 
 def draw_skeleton_from_landmarks(landmarks, size=400):
+
+    st.write("ランドマーク数:", len(landmarks))
+    st.write("最初のデータ:", landmarks[0])
+    st.write("表示可能な関節数:", sum(is_visible(lm) for lm in landmarks))
+
+    canvas = np.zeros((size, size, 3), dtype=np.uint8)
     """写っているランドマーク座標のみを使って骨格を描画する"""
     canvas = np.zeros((size, size, 3), dtype=np.uint8)
 
