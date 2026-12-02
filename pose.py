@@ -133,7 +133,7 @@ def run_pose_game(landmarker):
     pose_data = master_poses[selected_pose]
     target_angles = pose_data["angles"]
 
-    col1, col2 = st.columns(2)
+    col1, col2 = st.columns(2, gap="large")
 
     with col1:
         st.subheader("お題の骨格")
