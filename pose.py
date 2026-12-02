@@ -215,8 +215,23 @@ def run_pose_game(landmarker):
     col1, col2 = st.columns(2)
     with col1:
         st.subheader("お題の骨格")
-        skeleton_img = draw_skeleton_from_landmarks(pose_data["landmarks"])
-        st.image(skeleton_img, use_container_width=True)
+      　st.write("ランドマークデータの確認")
+        st.write("データ数:", len(pose_data["landmarks"]))
+        st.write("先頭の座標:", pose_data["landmarks"][0])
+        
+        skeleton_img = draw_skeleton_from_landmarks(
+            pose_data["landmarks"]
+        )
+        
+        st.write("画像の形状:", skeleton_img.shape)
+        st.write("画像の最大値:", skeleton_img.max())
+        
+        st.image(
+            skeleton_img,
+            caption="お題の骨格",
+            channels="RGB",
+            use_container_width=True
+        )
         visible_names = [joint_labels.get(k, k) for k in target_angles.keys()]
         st.caption(f"採点対象（写っている部位）: {', '.join(visible_names)}")
 
