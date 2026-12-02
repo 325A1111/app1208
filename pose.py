@@ -213,39 +213,24 @@ def run_pose_game(landmarker):
     target_angles = pose_data["angles"]
 
     col1, col2 = st.columns(2)
+
     with col1:
         st.subheader("お題の骨格")
-
-        skeleton_img = draw_skeleton_from_landmarks(
-            pose_data["landmarks"]
-        )
-
-        skeleton_rgb = cv2.cvtColor(
-            skeleton_img,
-            cv2.COLOR_BGR2RGB
-        )
-
-        skeleton_pil = Image.fromarray(skeleton_rgb)
-
-        st.image(
-            skeleton_pil,
-            caption="お題の骨格",
-            use_container_width=True
-        )
-
-        visible_names = [
-            joint_labels.get(k, k)
-            for k in target_angles.keys()
-        ]
-
-        st.caption(
-            f"採点対象（写っている部位）: {', '.join(visible_names)}"
-        )
     
+        image_name = os.path.splitext(selected_pose)[0] + ".png"
+        image_path = os.path.join("pose_images", image_name)
+    
+        if os.path.exists(image_path):
+            st.image(
+                image_path,
+                caption="お題の骨格",
+                use_container_width=True
+            )
+        else:
+            st.error(f"画像が見つかりません: {image_path}")
     
         visible_names = [joint_labels.get(k, k) for k in target_angles.keys()]
         st.caption(f"採点対象（写っている部位）: {', '.join(visible_names)}")
-
     with col2:
         st.subheader("あなたのポーズを撮影")
         render_timer_shutter_button(5)
