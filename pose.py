@@ -95,6 +95,10 @@ def draw_skeleton_from_landmarks(landmarks, size=400):
         if idx in points:
             cv2.circle(canvas, points[idx], 5, (255, 60, 60), -1)
 
+    st.write("描画された関節数:", len(points))
+    st.write("描画された接続線数:", sum(1 for start, end in POSE_CONNECTIONS　if start in points and end in points))
+    st.write("画像の最大画素値:", canvas.max())
+    
     return canvas
 
 def render_timer_shutter_button(seconds=5):
