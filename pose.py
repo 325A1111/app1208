@@ -139,21 +139,12 @@ def run_pose_game(landmarker):
         st.subheader("お題の骨格")
 
         image_name = os.path.splitext(selected_pose)[0] + ".png"
-        base_dir = os.path.dirname(os.path.abspath(__file__))
-        image_path = os.path.join(base_dir, "pose_images", image_name)
 
-        if os.path.exists(image_path):
-            try:
-                with Image.open(image_path) as raw_img:
-                    img = raw_img.convert("RGB")
-                    img.load()  # ここで確実にデコードして破損等を早期検知する
-
-                st.caption(f"画像サイズ: {img.size}")
-                st.image(img, caption="お題の骨格", width=400)
-            except Exception as e:
-                st.error(f"画像の読み込み・変換に失敗しました: {e}")
-        else:
-            st.error(f"画像が見つかりません: {image_path}")
+        github_url = "https://raw.githubusercontent.com/325A1111/app1208/main/pose_images/"
+        
+        image_url = github_url + image_name
+        
+        st.image(image_url, caption="お題の骨格", width=400)
     with col2:
         st.subheader("あなたのポーズを撮影")
         render_timer_shutter_button(5)
