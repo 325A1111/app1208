@@ -46,18 +46,6 @@ def get_pose_angles(landmarks):
     }
     return {k: v for k, v in raw_angles.items() if v is not None}
 
-@st.cache_resource
-def _load_landmarker():
-    BaseOptions = mp.tasks.BaseOptions
-    PoseLandmarker = mp.tasks.vision.PoseLandmarker
-    PoseLandmarkerOptions = mp.tasks.vision.PoseLandmarkerOptions
-    VisionRunningMode = mp.tasks.vision.RunningMode
-    options = PoseLandmarkerOptions(
-        base_options=BaseOptions(model_asset_path="pose_landmarker.task"),
-        running_mode=VisionRunningMode.IMAGE
-    )
-    return PoseLandmarker.create_from_options(options)
-
 POSE_CONNECTIONS = [
     (11, 12), (11, 13), (13, 15), (12, 14), (14, 16), # 上半身
     (11, 23), (12, 24), (23, 24),                     # 体幹
@@ -164,7 +152,7 @@ def render_timer_shutter_button(seconds=5):
     """
     components.html(html_code, height=85)
 
-def run_pose_game():
+def run_pose_game(landmarker):
     st.header("ポーズコピーゲーム")
 
     if not os.path.exists("poses.json"):
@@ -177,8 +165,6 @@ def run_pose_game():
     if not master_poses:
         st.warning("poses.json にお題データが入っていません。")
         return
-
-    landmarker = _load_landmarker()
 
     joint_labels = {
         "right_elbow": "右肘", "left_elbow": "左肘",
