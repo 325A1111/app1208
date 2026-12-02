@@ -1,7 +1,6 @@
 import os
 import json
 import math
-import cv2
 import numpy as np
 import streamlit as st
 import streamlit.components.v1 as components
@@ -45,84 +44,6 @@ def get_pose_angles(landmarks):
         "right_hip": calculate_angle(landmarks[12], landmarks[24], landmarks[26]),
     }
     return {k: v for k, v in raw_angles.items() if v is not None}
-
-POSE_CONNECTIONS = [
-    (11, 12), (11, 13), (13, 15), (12, 14), (14, 16), # 上半身
-    (11, 23), (12, 24), (23, 24),                     # 体幹
-    (23, 25), (25, 27), (24, 26), (26, 28)            # 下半身
-]
-
-
-def draw_skeleton_from_landmarks(landmarks, size=400):
-    """JSONのランドマークから棒人間を描画する"""
-
-    canvas = np.zeros((size, size, 3), dtype=np.uint8)
-
-    # 描画対象の関節
-    joint_indices = [
-        11, 12, 13, 14, 15, 16,
-        23, 24, 25, 26, 27, 28
-    ]
-
-    # 描画対象の関節だけ抽出
-    visible_lms = {
-        idx: landmarks[idx]
-        for idx in joint_indices
-        if idx < len(landmarks) and is_visible(landmarks[idx])
-    }
-
-    if not visible_lms:
-        st.warning("描画できる関節がありません。")
-        return canvas
-
-    # 座標を取得
-    xs = [lm["x"] for lm in visible_lms.values()]
-    ys = [lm["y"] for lm in visible_lms.values()]
-
-    min_x, max_x = min(xs), max(xs)
-    min_y, max_y = min(ys), max(ys)
-
-    # 骨格全体が収まるように拡大率を計算
-    w = max(max_x - min_x, 0.01)
-    h = max(max_y - min_y, 0.01)
-
-    scale = (size * 0.75) / max(w, h)
-
-    # 中央に配置
-    offset_x = (size - w * scale) / 2
-    offset_y = (size - h * scale) / 2
-
-    # 座標変換
-    points = {}
-
-    for idx, lm in visible_lms.items():
-        px = int((lm["x"] - min_x) * scale + offset_x)
-        py = int((lm["y"] - min_y) * scale + offset_y)
-
-        points[idx] = (px, py)
-
-    # 骨格の線を描画
-    for start_idx, end_idx in POSE_CONNECTIONS:
-        if start_idx in points and end_idx in points:
-            cv2.line(
-                canvas,
-                points[start_idx],
-                points[end_idx],
-                (255, 255, 255),
-                3
-            )
-
-    # 関節を描画
-    for idx, point in points.items():
-        cv2.circle(
-            canvas,
-            point,
-            6,
-            (0, 100, 255),
-            -1
-        )
-
-    return canvas
 
 
 def render_timer_shutter_button(seconds=5):
