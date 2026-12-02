@@ -52,58 +52,78 @@ POSE_CONNECTIONS = [
     (23, 25), (25, 27), (24, 26), (26, 28)            # 下半身
 ]
 
+
 def draw_skeleton_from_landmarks(landmarks, size=400):
-
-    st.write("ランドマーク数:", len(landmarks))
-    st.write("最初のデータ:", landmarks[0])
-    st.write("表示可能な関節数:", sum(is_visible(lm) for lm in landmarks))
+    """JSONのランドマークから棒人間を描画する"""
 
     canvas = np.zeros((size, size, 3), dtype=np.uint8)
-    """写っているランドマーク座標のみを使って骨格を描画する"""
-    canvas = np.zeros((size, size, 3), dtype=np.uint8)
 
-    visible_lms = [lm for lm in landmarks if is_visible(lm)]
+    # 描画対象の関節
+    joint_indices = [
+        11, 12, 13, 14, 15, 16,
+        23, 24, 25, 26, 27, 28
+    ]
+
+    # 描画対象の関節だけ抽出
+    visible_lms = {
+        idx: landmarks[idx]
+        for idx in joint_indices
+        if idx < len(landmarks) and is_visible(landmarks[idx])
+    }
+
     if not visible_lms:
+        st.warning("描画できる関節がありません。")
         return canvas
 
-    xs = [lm["x"] for lm in visible_lms]
-    ys = [lm["y"] for lm in visible_lms]
+    # 座標を取得
+    xs = [lm["x"] for lm in visible_lms.values()]
+    ys = [lm["y"] for lm in visible_lms.values()]
+
     min_x, max_x = min(xs), max(xs)
     min_y, max_y = min(ys), max(ys)
 
-    w = max_x - min_x
-    h = max_y - min_y
-    scale = (size * 0.8) / max(w, h, 0.01)
-    offset_x = (size - w * scale) / 2 - min_x * scale
-    offset_y = (size - h * scale) / 2 - min_y * scale
+    # 骨格全体が収まるように拡大率を計算
+    w = max(max_x - min_x, 0.01)
+    h = max(max_y - min_y, 0.01)
 
+    scale = (size * 0.75) / max(w, h)
+
+    # 中央に配置
+    offset_x = (size - w * scale) / 2
+    offset_y = (size - h * scale) / 2
+
+    # 座標変換
     points = {}
-    for idx, lm in enumerate(landmarks):
-        if is_visible(lm):
-            px = int(lm["x"] * scale + offset_x)
-            py = int(lm["y"] * scale + offset_y)
-            points[idx] = (px, py)
 
+    for idx, lm in visible_lms.items():
+        px = int((lm["x"] - min_x) * scale + offset_x)
+        py = int((lm["y"] - min_y) * scale + offset_y)
+
+        points[idx] = (px, py)
+
+    # 骨格の線を描画
     for start_idx, end_idx in POSE_CONNECTIONS:
         if start_idx in points and end_idx in points:
-            cv2.line(canvas, points[start_idx], points[end_idx], (255, 255, 255), 3)
+            cv2.line(
+                canvas,
+                points[start_idx],
+                points[end_idx],
+                (255, 255, 255),
+                3
+            )
 
-    if 0 in points:
-        cv2.circle(canvas, points[0], 15, (255, 255, 255), 2)
+    # 関節を描画
+    for idx, point in points.items():
+        cv2.circle(
+            canvas,
+            point,
+            6,
+            (0, 100, 255),
+            -1
+        )
 
-    for idx in [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]:
-        if idx in points:
-            cv2.circle(canvas, points[idx], 5, (255, 60, 60), -1)
-
-    st.write("描画された関節数:", len(points))
-
-    st.write("描画された接続線数:", sum(
-        1 for start, end in POSE_CONNECTIONS
-        if start in points and end in points
-    ))
-
-    st.write("画像の最大画素値:", canvas.max())
     return canvas
+
 
 def render_timer_shutter_button(seconds=5):
     """5秒カウントダウン後にStreamlitのカメラ撮影ボタンを自動クリックするHTML/JSコンポーネント"""
