@@ -213,18 +213,13 @@ def run_pose_game(landmarker):
     target_angles = pose_data["angles"]
 
     col1, col2 = st.columns(2)
-    
     with col1:
         st.subheader("お題の骨格")
 
         skeleton_img = draw_skeleton_from_landmarks(
             pose_data["landmarks"]
         )
-                skeleton_img = draw_skeleton_from_landmarks(
-            pose_data["landmarks"]
-        )
 
-        # OpenCV形式からPIL形式に変換
         skeleton_rgb = cv2.cvtColor(
             skeleton_img,
             cv2.COLOR_BGR2RGB
@@ -232,7 +227,6 @@ def run_pose_game(landmarker):
 
         skeleton_pil = Image.fromarray(skeleton_rgb)
 
-        # 画像を表示
         st.image(
             skeleton_pil,
             caption="お題の骨格",
@@ -247,7 +241,8 @@ def run_pose_game(landmarker):
         st.caption(
             f"採点対象（写っている部位）: {', '.join(visible_names)}"
         )
-
+    
+    
         visible_names = [joint_labels.get(k, k) for k in target_angles.keys()]
         st.caption(f"採点対象（写っている部位）: {', '.join(visible_names)}")
 
