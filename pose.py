@@ -217,21 +217,25 @@ def run_pose_game(landmarker):
     with col1:
         st.subheader("お題の骨格")
 
-        st.write("ランドマークデータの確認")
-        st.write("データ数:", len(pose_data["landmarks"]))
-        st.write("先頭の座標:", pose_data["landmarks"][0])
-
         skeleton_img = draw_skeleton_from_landmarks(
             pose_data["landmarks"]
         )
+                skeleton_img = draw_skeleton_from_landmarks(
+            pose_data["landmarks"]
+        )
 
-        st.write("画像の形状:", skeleton_img.shape)
-        st.write("画像の最大値:", skeleton_img.max())
-
-        st.image(
+        # OpenCV形式からPIL形式に変換
+        skeleton_rgb = cv2.cvtColor(
             skeleton_img,
+            cv2.COLOR_BGR2RGB
+        )
+
+        skeleton_pil = Image.fromarray(skeleton_rgb)
+
+        # 画像を表示
+        st.image(
+            skeleton_pil,
             caption="お題の骨格",
-            channels="RGB",
             use_container_width=True
         )
 
